@@ -1,0 +1,238 @@
+{
+  "meta": {
+    "lastReviewed": "2026-08-13",
+    "researchMethod": "Public web research across Samrat/C G Cement, CARE Ratings Nepal, Global Cement, public social listings and Nepal cement competitor sites.",
+    "claimPolicy": "Use current-looking claims only when the source and date are visible; label public listings, older reports and conflicts instead of presenting them as live guarantees."
+  },
+  "company": {
+    "legalName": "Samrat Cement Company Pvt. Ltd.",
+    "alternateLegalName": "Samrat Cement Company Private Limited",
+    "industry": "Cement Manufacturing / Construction Hardware",
+    "established": 2013,
+    "headquarters": "Dang, Nepal",
+    "plantAddress": "Lamahi Nagarpalika, Ward No. 7, Kamanpur, Dang, Nepal",
+    "publicProfile": {
+      "companySize": "501-1,000 employees",
+      "industryLabel": "Construction Hardware Manufacturing",
+      "type": "Partnership",
+      "source": "LinkedIn public company profile",
+      "note": "The public profile type and private-limited legal name are retained as separate source fields; confirm the current corporate structure before publication."
+    }
+  },
+  "brand": {
+    "logoAsset": "logo.svg",
+    "primaryGreen": "#168B3A",
+    "crownGold": "#D69B33",
+    "brandUseNote": "The site palette is derived from the supplied Samrat crown and folded-S logo rather than inventing a new corporate color system."
+  },
+  "plant": {
+    "location": "Lamahi–7, Kamanpur, Dang, Nepal",
+    "province": "Lumbini Province",
+    "process": "Dry process (rotary)",
+    "grindingTechnology": "VRM technology",
+    "publicDescription": "The plant is described as using dry rotary process technology and VRM technology for energy-efficient grinding and quality production.",
+    "reportedFigures": [
+      {
+        "sourceId": "cg-samrat-dang",
+        "asOf": "Public page accessed 2026-08-13",
+        "clinkerCapacity": "4,000 TPD",
+        "cementCapacity": "4,000 TPD",
+        "status": "Reported plant profile; not a live operating guarantee."
+      },
+      {
+        "sourceId": "care-2022",
+        "asOf": "January 2022 reference",
+        "cementInstalledCapacity": "1,800 MTPD",
+        "grindingCapacity": "3,600 MTPD",
+        "status": "Older rating reference; figures conflict with the CG Cement plant profile and must be reconciled before publication."
+      }
+    ],
+    "energyProject": {
+      "name": "Waste heat recovery",
+      "reportedCapacity": "7 MW",
+      "sourceId": "linkedin-whrs-2022",
+      "status": "Secondary project-post signal from 2022; verify with Samrat before presenting as an operating specification."
+    }
+  },
+  "products": [
+    {
+      "id": "opc",
+      "name": "Ordinary Portland Cement",
+      "shortName": "OPC",
+      "code": "OPC / PREMIUM RANGE",
+      "positioning": "OPC for structural and infrastructure specifications where the current grade and test data have been confirmed.",
+      "applications": ["Structural concrete", "Infrastructure", "Higher-specification work"],
+      "brandExamples": ["Gajraj Premium", "Baaj Premium", "Samrat Premium"],
+      "technicalDataStatus": "Ask for the current grade, standard, certificates, test data and availability before specifying."
+    },
+    {
+      "id": "ppc",
+      "name": "Portland Pozzolana Cement",
+      "shortName": "PPC",
+      "code": "PPC / EVERYDAY BUILD",
+      "positioning": "PPC publicly referenced for brick masonry, plastering, tiling and waterproofing work; confirm the current product data for the job.",
+      "applications": ["Brick masonry", "Plastering", "Tiling / waterproofing"],
+      "brandExamples": ["Gajraj", "Baaj", "Badshah", "Samrat"],
+      "technicalDataStatus": "Ask for the current grade, standard, certificates, test data and availability before specifying."
+    },
+    {
+      "id": "bulk",
+      "name": "Clinker & Bulk Supply",
+      "shortName": "BULK",
+      "code": "BULK / PROJECT SUPPLY",
+      "positioning": "A buying pathway for batching plants, distributors and infrastructure teams requesting direct-volume terms.",
+      "applications": ["Batching plants", "Authorized dealers", "B2B infrastructure projects"],
+      "brandExamples": [],
+      "technicalDataStatus": "Current format, volume availability, packaging, delivery and commercial terms require confirmation."
+    }
+  ],
+  "reportedBrandPortfolio": {
+    "asOf": "2025 CARE Ratings reference located",
+    "brands": ["Gajraj", "Gajraj Premium", "Baaj", "Baaj Premium", "Badshah", "Samrat", "Samrat Premium"],
+    "ppcBrands": ["Gajraj", "Baaj", "Badshah", "Samrat"],
+    "opcBrands": ["Gajraj Premium", "Baaj Premium", "Samrat Premium"],
+    "note": "Current packaging, pricing and brand availability should be confirmed with Samrat; the brand mapping is from CARE Ratings Nepal references."
+  },
+  "market": {
+    "publiclyDescribedReach": "Western Nepal",
+    "publiclyDescribedBuyerContext": "B2B infrastructure projects",
+    "currentDestinations": "To be confirmed",
+    "buyerJourneys": [
+      {
+        "id": "dealer",
+        "label": "Dealer / distributor",
+        "action": "Ask about current territory, availability and terms",
+        "status": "Needs commercial confirmation"
+      },
+      {
+        "id": "contractor",
+        "label": "Contractor / builder",
+        "action": "Request the right product and current test documents",
+        "status": "Needs technical confirmation"
+      },
+      {
+        "id": "project",
+        "label": "Infrastructure project",
+        "action": "Share volume, delivery site and schedule",
+        "status": "Needs commercial response"
+      }
+    ]
+  },
+  "contact": {
+    "plantLocation": "Lamahi–7, Kamanpur, Dang, Nepal",
+    "publicListingPhone": "+977 82-540767",
+    "publicListingPhoneDisplay": "082-540767",
+    "phoneSource": "Public Facebook listing; verify before launch",
+    "commercialPhone": "To be confirmed",
+    "commercialEmail": "To be confirmed",
+    "officialWebsite": "https://samratcement.com/"
+  },
+  "publicPresence": {
+    "officialWebsite": {
+      "url": "https://samratcement.com/",
+      "status": "Domain found in public search; page timed out during this research pass, so no unverified website copy was imported."
+    },
+    "facebookListing": {
+      "url": "https://www.facebook.com/samratcement/",
+      "listingText": "96% recommend (7 reviews)",
+      "searchDisplayedRating": "4.8/5 with 9 ratings",
+      "countConflict": true,
+      "addressText": "Satbariya-1, Kamanpur, Dang District, Nepal",
+      "phoneText": "+977 82-540767",
+      "status": "Public social listing; counts and listing details should be verified in the live profile before being used as formal testimonials or contact details."
+    }
+  },
+  "evidence": [
+    {
+      "id": "cg-samrat-dang",
+      "type": "plant profile",
+      "title": "Samrat, Dang",
+      "source": "CG Cement",
+      "url": "https://cgcement.com/portfolio/samrat-dang/",
+      "accessed": "2026-08-13",
+      "confidence": "Primary group profile",
+      "supports": ["Established 2013", "Lamahi Nagarpalika Ward 7 / Kamanpur location", "4,000 TPD clinker", "4,000 TPD cement", "Dry process rotary technology", "VRM technology", "Western Nepal and B2B infrastructure context"]
+    },
+    {
+      "id": "care-2025",
+      "type": "rating reference",
+      "title": "Samrat Cement Company Private Limited — revised bank facilities rating",
+      "source": "CARE Ratings Nepal",
+      "url": "https://www.careratingsnepal.com/upload/CompanyFiles/PR/202505060517_Samrat_Cement_Company_Private_Limited_-_Bank_Facilities_Ratings_Revised.pdf",
+      "accessed": "2026-08-13",
+      "confidence": "Dated third-party rating reference",
+      "supports": ["SCPL manufactures PPC and OPC cement", "Seven-brand portfolio reference", "Current rating-context source located in 2025"]
+    },
+    {
+      "id": "care-2024",
+      "type": "rating reference",
+      "title": "Samrat Cement Company Private Limited — revised bank facilities rating",
+      "source": "CARE Ratings Nepal",
+      "url": "https://www.careratingsnepal.com/upload/CompanyFiles/PR/202402060417_Samrat_Cement_Company_Private_Limited_-_Bank_Facilities_Ratings_Revised.pdf",
+      "accessed": "2026-08-13",
+      "confidence": "Dated third-party rating reference",
+      "supports": ["Gajraj, Baaj, Badshah and Samrat identified as PPC brands", "Gajraj Premium, Baaj Premium and Samrat Premium identified as OPC brands", "Brownfield grinding expansion reference"]
+    },
+    {
+      "id": "care-2022",
+      "type": "rating reference",
+      "title": "Samrat Cement Company Pvt Ltd — 2022 rating rationale",
+      "source": "CARE Ratings Nepal",
+      "url": "https://www.careratingsnepal.com/upload/CompanyFiles/PR/202202060357_Samrat-Cement-Company-Private-Limited-Revision-in-Ratings-Assigned-to-the-Bank-Facilities.pdf",
+      "accessed": "2026-08-13",
+      "confidence": "Older third-party rating reference",
+      "supports": ["PPC uses publicly described for brick masonry, plastering, tiling and waterproofing", "1,800 MTPD installed cement capacity reported in January 2022", "3,600 MTPD grinding capacity reference"]
+    },
+    {
+      "id": "global-cement-2020",
+      "type": "industry press",
+      "title": "Samrat Cement and Dang Cement receive approval for new cement plant investments",
+      "source": "Global Cement",
+      "url": "https://www.globalcement.com/news/12184-samrat-cement-and-dang-cement-receive-approval-for-new-cement-plant-investments",
+      "accessed": "2026-08-13",
+      "confidence": "Dated industry press",
+      "supports": ["2020 Investment Board approval context", "Older planned investment and employment claims", "Western Nepal supply context"]
+    },
+    {
+      "id": "facebook-public-listing",
+      "type": "public listing",
+      "title": "Samrat Cement Company Pvt. Ltd. public Facebook listing",
+      "source": "Facebook public search listing",
+      "url": "https://www.facebook.com/samratcement/",
+      "accessed": "2026-08-13",
+      "confidence": "Public listing; verify live page",
+      "supports": ["Public phone listing +977 82-540767", "96% recommend / 7 reviews text", "Satbariya-1, Kamanpur address text"]
+    },
+    {
+      "id": "linkedin-whrs-2022",
+      "type": "project post",
+      "title": "7 MW waste heat recovery project references",
+      "source": "Public LinkedIn project posts",
+      "url": "https://www.linkedin.com/posts/nawal-kishor-chauhan-869028196_7mw-samrat-activity-6887629061397577728-FNxb",
+      "accessed": "2026-08-13",
+      "confidence": "Secondary user-generated project signal",
+      "supports": ["4,000 TPD clinkerisation unit reference", "7 MW waste heat recovery project reference"]
+    }
+  ],
+  "researchNotes": {
+    "competitorPatterns": [
+      "Nepal cement websites foreground product quality, plant/factory location, certifications or standards, direct contact and distribution access before decorative storytelling.",
+      "Public search results repeatedly surface phone numbers, factory addresses, product grades, dealer availability and current price/availability questions as practical buyer needs.",
+      "A Nepal-facing B2B page should feel warm and trustworthy, but it should not hide the product, contact path or source status behind visual effects."
+    ],
+    "designDirection": "Use restrained claymorphism: rounded tactile cards and soft elevation for approachability, paired with Samrat green/gold, plant facts, product/package cues and direct buyer actions. Avoid a full soft-app aesthetic that would make an industrial supplier feel less credible.",
+    "openConflicts": [
+      "CG Cement reports 4,000 TPD clinker and cement; the 2022 CARE reference reports 1,800 MTPD installed cement capacity and 3,600 MTPD grinding capacity.",
+      "The legal name is private limited while the LinkedIn public profile labels the company type as partnership.",
+      "The public Facebook search listing shows 96% recommend / 7 reviews while search metadata displays 4.8/5 with 9 ratings; do not present either as a formal testimonial count without live verification.",
+      "Plant address appears as Lamahi Ward 7 / Kamanpur in the CG profile and Satbariya-1 / Kamanpur in public social/project listings; keep both source labels visible until confirmed."
+    ]
+  },
+  "contentPolicy": {
+    "verifiedOnly": true,
+    "customerTestimonials": "Only the attributed public listing signal may be shown; do not turn it into invented customer quotes or an uncaveated rating.",
+    "certifications": "Not stated here because current certificates were not verified from the public sources reviewed.",
+    "capacityNote": "Show the 4,000 TPD figure as a CG Cement-reported plant profile and surface the capacity conflict in the source notes; never present it as a current operating guarantee.",
+    "contactNote": "The phone number is a public listing signal, not a verified commercial desk. Mark it as verify before launch."
+  }
+}
