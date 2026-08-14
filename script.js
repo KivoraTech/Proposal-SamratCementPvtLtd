@@ -37,7 +37,7 @@
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
   const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
-  const toNepaliDigits = value => String(value).replace(/\d/g, digit => '०१२३४५६७८९'[digit]);
+  const formatDigits = (value, lang = 'ne') => String(value).replace(/\d/g, digit => lang === 'en' ? digit : '०१२३४५६७८९'[digit]);
 
   const header = $('#siteHeader');
   const syncHeader = () => header.classList.toggle('scrolled', window.scrollY > 20);
@@ -49,11 +49,14 @@
   const setMenu = open => {
     menuToggle.setAttribute('aria-expanded', String(open));
     menuToggle.setAttribute('aria-label', open ? 'मेनु बन्द गर्नुहोस्' : 'मेनु खोल्नुहोस्');
-    mobileMenu.setAttribute('aria-hidden', String(!open));
     mobileMenu.hidden = !open;
+    if (!open && mobileMenu.contains(document.activeElement)) document.activeElement.blur();
+    mobileMenu.setAttribute('aria-hidden', String(!open));
     mobileMenu.classList.toggle('open', open);
-    $('.menu-open', menuToggle).hidden = open;
-    $('.menu-close', menuToggle).hidden = !open;
+    const openIcon = $('.menu-open', menuToggle);
+    const closeIcon = $('.menu-close', menuToggle);
+    if (openIcon) openIcon.hidden = open;
+    if (closeIcon) closeIcon.hidden = !open;
   };
   setMenu(false);
   menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
@@ -108,12 +111,12 @@
     if (element.dataset.counted) return;
     element.dataset.counted = 'true';
     const target = Number(element.dataset.count);
-    if (reducedMotion || !('requestAnimationFrame' in window)) { element.textContent = toNepaliDigits(target); return; }
+    if (reducedMotion || !('requestAnimationFrame' in window)) { element.textContent = formatDigits(target, currentLang); return; }
     const start = performance.now();
     const tick = now => {
       const progress = Math.min((now - start) / 1050, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      element.textContent = toNepaliDigits(Math.round(target * eased));
+      element.textContent = formatDigits(Math.round(target * eased), currentLang);
       if (progress < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -125,12 +128,18 @@
     counters.forEach(counter => counterObserver.observe(counter));
   } else counters.forEach(countUp);
 
+  const html = document.documentElement;
+  const savedLang = localStorage.getItem('lang') || 'ne';
+  let currentLang = savedLang;
+  html.setAttribute('data-lang', savedLang);
+
   const publicPhone = data.contact.publicListingPhone || data.publicPresence.facebookListing.phoneText || '+977 82-540767';
   const phoneHref = publicPhone.replace(/\D/g, '');
   $('#publicPhoneLink').href = `tel:${phoneHref}`;
-  $('#publicPhoneLink').textContent = toNepaliDigits(publicPhone);
+  $('#publicPhoneLink').textContent = formatDigits(publicPhone, savedLang);
   $('#headerPhone').href = `tel:${phoneHref}`;
-  if (data.contact.officialWebsite) $('#officialSiteLink').href = data.contact.officialWebsite;
+  const officialSiteLink = $('#officialSiteLink');
+  if (data.contact.officialWebsite && officialSiteLink) officialSiteLink.href = data.contact.officialWebsite;
 
   const buyerTranslation = {
     dealer: { label: 'डिलर / वितरक', action: 'हालको क्षेत्र, उपलब्धता र सर्तबारे सोध्नुहोस्', status: 'व्यावसायिक पुष्टि आवश्यक' },
@@ -149,12 +158,10 @@
         action: (i18n[lang] && i18n[lang][actionKey]) || buyerTranslation[buyer.id]?.action || 'आफ्नो आवश्यकता पठाउनुहोस्',
         status: (i18n[lang] && i18n[lang][statusKey]) || buyerTranslation[buyer.id]?.status || 'पुष्टि आवश्यक',
       };
-      return `<article class="buyer-card reveal ${index ? `delay-${Math.min(index, 3)}` : ''}"><span class="buyer-number">${toNepaliDigits(index + 1).padStart(2, '०')}</span><h3>${escapeHTML(translated.label)}</h3><p>${escapeHTML(translated.action)}।</p><span class="buyer-action">${escapeHTML(translated.status)} <span aria-hidden="true">↗</span></span></article>`;
+      return `<article class="buyer-card reveal ${index ? `delay-${Math.min(index, 3)}` : ''}"><span class="buyer-number">${formatDigits(index + 1, lang).padStart(2, lang === 'en' ? '0' : '०')}</span><h3>${escapeHTML(translated.label)}</h3><p>${escapeHTML(translated.action)}${lang === 'en' ? '.' : '।'}</p><span class="buyer-action">${escapeHTML(translated.status)} <span aria-hidden="true">↗</span></span></article>`;
     }).join('');
     buyerGrid.querySelectorAll('.reveal').forEach(item => item.classList.add('visible'));
   };
-  renderBuyerCards(savedLang);
-
   const renderSourceGrid = lang => {
     const sourceTypes = [
       (i18n[lang] && i18n[lang]['source.type.0']) || 'प्लान्ट प्रोफाइल',
@@ -177,10 +184,8 @@
     const sourceFoot = (i18n[lang] && i18n[lang]['source.foot']) || 'सार्वजनिक प्रमाण / पुष्टि';
     const sourceSource0 = (i18n[lang] && i18n[lang]['source.source.0']) || 'CG Cement';
     const sourceSourceDefault = (i18n[lang] && i18n[lang]['source.source.default']) || 'सार्वजनिक स्रोत';
-    $('#sourceGrid').innerHTML = data.evidence.map((item, index) => `<a class="source-card" href="${escapeHTML(item.url || '#proof')}" target="_blank" rel="noopener noreferrer"><span class="source-type">${toNepaliDigits(String(index + 1).padStart(2, '०'))} / ${escapeHTML(sourceTypes[index] || 'स्रोत')}</span><h3>${escapeHTML(sourceTitles[index] || 'सार्वजनिक स्रोत')}</h3><p>${index === 0 ? escapeHTML(sourceSource0) : escapeHTML(sourceSourceDefault)} / ${lang === 'ne' ? 'स्रोत पुष्टि गर्नुहोस्' : 'verify source'}</p><div class="source-foot"><span>${escapeHTML(sourceFoot)}</span><span aria-hidden="true">↗</span></div></a>`).join('');
+    $('#sourceGrid').innerHTML = data.evidence.map((item, index) => `<a class="source-card" href="${escapeHTML(item.url || '#proof')}" target="_blank" rel="noopener noreferrer"><span class="source-type">${formatDigits(String(index + 1).padStart(2, lang === 'en' ? '0' : '०'), lang)} / ${escapeHTML(sourceTypes[index] || 'स्रोत')}</span><h3>${escapeHTML(sourceTitles[index] || 'सार्वजनिक स्रोत')}</h3><p>${index === 0 ? escapeHTML(sourceSource0) : escapeHTML(sourceSourceDefault)} / ${lang === 'ne' ? 'स्रोत पुष्टि गर्नुहोस्' : 'verify source'}</p><div class="source-foot"><span>${escapeHTML(sourceFoot)}</span><span aria-hidden="true">↗</span></div></a>`).join('');
   };
-  renderSourceGrid(savedLang);
-
   const productTranslations = {
     opc: { code: 'OPC / प्रिमियम दायरा', name: 'ओर्डिनरी पोर्टल्यान्ड सिमेन्ट', positioning: 'हालको ग्रेड र परीक्षण तथ्याङ्क पुष्टि भएको संरचनात्मक तथा पूर्वाधार कामका लागि OPC।', pack: 'OPC / प्रिमियम दायरा', meta: [['प्रयोग', 'पूर्वाधार / संरचना'], ['ब्रान्ड समूह', 'प्रिमियम उदाहरण'], ['अर्को सोध्नुहोस्', 'हालको ग्रेड + तथ्याङ्क']] },
     ppc: { code: 'PPC / दैनिक निर्माण', name: 'पोर्टल्यान्ड पोजोलाना सिमेन्ट', positioning: 'इँटाको गारो, प्लास्टर, टायल र वाटरप्रुफिङका लागि सार्वजनिक रूपमा उल्लेख गरिएको PPC। कामअनुसार हालको उत्पादन तथ्याङ्क पुष्टि गर्नुहोस्।', pack: 'PPC / दैनिक निर्माण', meta: [['प्रयोग', 'गारो / प्लास्टर / टायल'], ['ब्रान्ड समूह', 'दैनिक निर्माण'], ['अर्को सोध्नुहोस्', 'हालको ग्रेड + तथ्याङ्क']] },
@@ -199,7 +204,13 @@
   const quoteProduct = $('#quoteProduct');
   const productBriefLink = $('#productBriefLink');
   const fallbackProduct = { id: 'opc', name: 'ओर्डिनरी पोर्टल्यान्ड सिमेन्ट', shortName: 'OPC', code: 'OPC / प्रिमियम दायरा', positioning: 'हालको उत्पादन विवरण अद्यावधिक हुँदैछ। ग्रेड, तथ्याङ्क र उपलब्धता सम्राटसँग पुष्टि गर्नुहोस्।', brandExamples: [] };
-  const productData = Object.fromEntries(data.products.map((product, index) => [product.id, { ...product, number: `${toNepaliDigits(String(index + 1).padStart(2, '0'))}—०३` }]));
+  const productData = Object.fromEntries(data.products.map(product => [product.id, { ...product }]));
+  const productNumberText = (id, lang) => {
+    const products = Array.isArray(data.products) ? data.products : [];
+    const index = products.findIndex(item => item.id === id);
+    const position = index >= 0 ? index + 1 : 1;
+    return `${formatDigits(position, lang)}—${formatDigits(products.length || 3, lang)}`;
+  };
   const formProductValue = { opc: 'OPC', ppc: 'PPC', bulk: 'bulk' };
   const productMetaLabels = {
     opc: [
@@ -222,6 +233,7 @@
 
   const renderProductTabsI18n = lang => {
     const currentId = productDetail.dataset.product || 'opc';
+    const product = productData[currentId] || productData.opc || fallbackProduct;
     const codeKey = `product.tab.${currentId}.code`;
     const nameKey = `product.tab.${currentId}.name`;
     productTabs.forEach(tab => {
@@ -234,8 +246,10 @@
     const posKey = `product.detail.${currentId}.positioning`;
     const packKey = `product.detail.${currentId}.pack`;
     if (i18n[lang] && i18n[lang][codeKey]) productCode.textContent = i18n[lang][codeKey];
+    if (i18n[lang] && i18n[lang][nameKey]) productTitle.textContent = i18n[lang][nameKey];
     if (i18n[lang] && i18n[lang][posKey]) productCopy.textContent = i18n[lang][posKey];
     if (i18n[lang] && i18n[lang][packKey]) packLabel.textContent = i18n[lang][packKey];
+    productNumber.textContent = productNumberText(currentId, lang);
     const briefKey = 'product.brief.link';
     if (i18n[lang] && i18n[lang][briefKey]) productBriefLink.innerHTML = i18n[lang][briefKey];
     const brandFallback = (i18n[lang] && i18n[lang]['product.brand.fallback']) || '';
@@ -254,12 +268,8 @@
     if (!footerBottom) return;
     const key = footerBottom.getAttribute('data-i18n-html');
     const raw = (i18n[lang] && i18n[lang][key]) || '';
-    const yearSpan = footerBottom.querySelector('#year');
-    const yearText = yearSpan ? yearSpan.textContent : '';
-    footerBottom.innerHTML = raw.replace('<span id="year">२०२६</span>', `<span id="year">${yearText}</span>`);
+    footerBottom.innerHTML = raw.replace('{year}', formatDigits(new Date().getFullYear(), lang));
   };
-  renderFooterBottom(savedLang);
-
   const renderFormLabels = lang => {
     const formLabels = {
       'quoteProduct': 'enquiry.form.label.product',
@@ -310,15 +320,13 @@
       });
     }
   };
-  renderFormLabels(savedLang);
-
   productTabs.forEach(tab => tab.addEventListener('click', event => {
     const key = tab.dataset.product;
     const product = productData[key] || productData.opc || fallbackProduct;
     productDetail.dataset.product = product.id;
     const liveClass = packVisual.classList.contains('is-live') ? ' is-live' : '';
     packVisual.className = `pack-visual ${product.id}${liveClass}`;
-    productNumber.textContent = product.number || '०१—०३';
+    productNumber.textContent = productNumberText(product.id, currentLang);
     productTitle.textContent = (i18n[currentLang] && i18n[currentLang][`product.tab.${product.id}.name`]) || productTranslations[product.id]?.name || productTranslations.opc.name;
     renderProductTabsI18n(currentLang);
     if (event.detail > 0 && !reducedMotion) { productDetail.classList.remove('swapping'); requestAnimationFrame(() => productDetail.classList.add('swapping')); }
@@ -334,7 +342,6 @@
   });
   productDetail.addEventListener('animationend', () => productDetail.classList.remove('swapping'));
   productBriefLink.addEventListener('click', () => { quoteProduct.value = formProductValue[productBriefLink.dataset.product || 'opc']; });
-  renderProductTabsI18n(savedLang);
 
   const form = $('#briefForm');
   const formStatus = $('#formStatus');
@@ -343,7 +350,7 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
-    formStatus.textContent = 'डेटा पठाइएको छैन / विवरण स्थानीय रूपमा सुरक्षित भयो';
+    formStatus.textContent = (i18n[currentLang] && i18n[currentLang]['enquiry.form.status']) || 'विवरण स्थानीय रूपमा सुरक्षित भयो';
     formStatus.classList.add('success');
     formMessage.classList.add('visible');
     formSubmit.classList.add('done');
@@ -351,14 +358,10 @@
     formSubmit.setAttribute('aria-disabled', 'true');
   });
 
-  $('#year').textContent = '२०२६';
+  $('#year').textContent = formatDigits(new Date().getFullYear(), savedLang);
   window.samratCompanyData = data;
 
   const langToggle = $('#langToggle');
-  const html = document.documentElement;
-  const savedLang = localStorage.getItem('lang') || 'ne';
-  let currentLang = savedLang;
-  html.setAttribute('data-lang', savedLang);
 
   const i18n = {
     ne: {
@@ -366,8 +369,12 @@
       'meta.description': 'सम्राट सिमेन्ट कम्पनी प्रा.लि. — उत्पादन, प्लान्ट तथ्य, डिलर र परियोजना आपूर्तिको जानकारी।',
       'skip.link': 'मुख्य सामग्रीमा जानुहोस्',
       'brand.alt': 'सम्राट सिमेन्टको मुकुट र S लोगो',
+      'brand.sub': 'सिमेन्ट कम्पनी प्रा.लि.',
       'brand.aria': 'सम्राट सिमेन्टको मुख्य पृष्ठ',
       'nav.aria': 'प्रमुख नेभिगेसन',
+      'mobile.nav.aria': 'मोबाइल नेभिगेसन',
+      'header.aria': 'मुख्य नेभिगेसन',
+      'header.phone.title': 'सार्वजनिक लिस्टिङ — प्रकाशनअघि पुष्टि गर्नुहोस्',
       'header.phone.text': 'सार्वजनिक फोन',
       'lang.toggle.aria': 'भाषा बदल्नुहोस्',
       'menu.aria': 'नेभिगेसन खोल्नुहोस्',
@@ -394,9 +401,24 @@
       'stage.topline.strong': 'प्लान्ट संकेत / प्रत्यक्ष दृश्य',
       'stage.capacity.span': 'TPD सिमेन्ट / प्रकाशित',
       'stage.caption': 'प्लान्ट प्रोफाइल / प्रकाशित',
+      'hero.facts.established': 'स्थापना / दाङ',
+      'hero.facts.clinker': 'TPD / क्लिङ्कर प्रकाशित',
+      'hero.facts.cement': 'TPD / सिमेन्ट प्रकाशित',
+      'hero.facts.brands': '७ ब्रान्ड',
+      'hero.facts.brands.note': '२०२५ सन्दर्भ / पुष्टि गर्नुहोस्',
       'stage.caption.strong': 'लमही–७, कमानपुर',
       'stage.caption.span': 'दाङ, नेपाल',
       'stage.signal.span': 'प्रक्रिया',
+      'stage.live.aria': 'सम्राट सिमेन्ट प्लान्टको मौलिक चलायमान चित्रण',
+      'stage.live.title': 'सम्राट सिमेन्ट प्लान्टको दृश्य',
+      'stage.live.desc': 'ड्राई रोटरी प्रक्रिया, VRM ग्राइन्डिङ र प्याकिङ देखाउने शैलीबद्ध प्लान्ट मार्ग।',
+      'stage.node.raw': 'कच्चा',
+      'stage.node.dry': 'ड्राई',
+      'stage.node.rotary': 'रोटरी',
+      'stage.node.vrm': 'VRM',
+      'stage.node.pack': 'प्याक',
+      'hero.facts.aria': 'कम्पनीका मुख्य तथ्य',
+      'ticker.aria': 'सम्राट सिमेन्टका सेवा विषयहरू',
       'ticker.item1': 'कारखाना–प्रत्यक्ष स्पष्टता',
       'ticker.item2': 'डिलर सम्वाद',
       'ticker.item3': 'पश्चिम नेपाल आपूर्ति',
@@ -427,6 +449,9 @@
       'products.eyebrow': '०३ / उत्पादन',
       'products.title': 'कामअनुसारको<br /><em>सही सामग्री।</em>',
       'products.desc': 'ब्रान्ड परिवार एउटै बोरामा सीमित छैन। OPC, PPC वा थोक आपूर्ति रोजेर प्रयोग सन्दर्भ र पुष्टि गर्नुपर्ने प्रश्न हेर्नुहोस्।',
+      'product.tabs.aria': 'सम्राटका उत्पादनहरू',
+      'product.pack.code': 'कल्पना गरिएको प्याक / हालको प्याकेजिङ पुष्टि गर्नुहोस्',
+      'product.pack.note': 'सम्वादका लागि<br />उत्पादन प्रमाणपत्र होइन',
       'plant.eyebrow': '०४ / उत्पादन प्लान्ट',
       'plant.title': 'बोराभित्रको<br /><em>उत्पादन यात्रा।</em>',
       'plant.desc': 'सार्वजनिक प्लान्ट प्रोफाइलमा ड्राई रोटरी प्रक्रिया र VRM ग्राइन्डिङ उल्लेख छन्। यो बुझ्ने आधार हो, प्रत्यक्ष उत्पादन ड्यासबोर्ड होइन।',
@@ -440,6 +465,18 @@
       'plant.intro.disclosure': 'स्रोत टिप्पणी / क्षमता र ऊर्जा',
       'plant.intro.disclosure.p1': 'CG Cement ले दुवै क्षमता ४,००० TPD उल्लेख गर्छ; २०२२ CARE सन्दर्भमा १,८०० MTPD स्थापित सिमेन्ट र ३,६०० MTPD ग्राइन्डिङ उल्लेख छ। हालको तथ्य पुष्टि गर्नुहोस्।',
       'plant.intro.disclosure.p2': '२०२२ को दोस्रो परियोजना संकेतमा ७ MW अपशिष्ट ताप पुनःप्राप्ति पनि उल्लेख छ। सञ्चालन विवरणका रूपमा प्रयोग गर्नुअघि पुष्टि गर्नुहोस्।',
+      'plant.process.1.tag': 'ड्राई प्रक्रिया / रोटरी',
+      'plant.process.1.title': 'नाम दिइएको प्रक्रिया।',
+      'plant.process.1.text': 'सार्वजनिक प्लान्ट प्रोफाइलमा ड्राई रोटरी प्रविधि उल्लेख छ। कच्चा पदार्थ, नियन्त्रण र हालको सञ्चालन विवरण पुष्टि गर्नुपर्छ।',
+      'plant.process.2.tag': 'VRM / ग्राइन्डिङ',
+      'plant.process.2.title': 'नाम दिइएको प्रविधि।',
+      'plant.process.2.text': 'VRM प्रविधि ऊर्जा-कुशल ग्राइन्डिङ र गुणस्तरीय उत्पादनका लागि सार्वजनिक रूपमा उल्लेख गरिएको छ।',
+      'plant.process.3.tag': 'क्लिङ्कर / ४,००० TPD प्रकाशित',
+      'plant.process.3.title': 'औद्योगिक उत्पादन।',
+      'plant.process.3.text': 'CG Cement ले क्लिङ्कर क्षमता ४,००० TPD उल्लेख गरेको छ। सम्झौताअघि हालको सञ्चालन तथ्य पुष्टि गर्नुहोस्।',
+      'plant.process.4.tag': 'सिमेन्ट / ४,००० TPD प्रकाशित',
+      'plant.process.4.title': 'आपूर्ति सम्वाद।',
+      'plant.process.4.text': 'CG Cement ले सिमेन्ट क्षमता ४,००० TPD उल्लेख गरेको छ। उपलब्धता, प्याकेजिङ र समयतालिका व्यावसायिक प्रतिक्रियाबाट पुष्टि हुन्छ।',
       'proof.eyebrow': '०५ / प्रमाण र समीक्षा',
       'proof.title': 'स्रोत देखाउनुहोस्।<br /><em>विश्वास कमाउनुहोस्।</em>',
       'proof.desc': 'नक्कली प्रशंसा नगरी पनि नेपालमुखी ब्रान्ड आत्मीय देखिन सक्छ। यहाँ सार्वजनिक स्रोत र स्पष्ट रूपमा श्रेय दिइएको सामाजिक संकेत राखिएको छ।',
@@ -450,9 +487,13 @@
       'proof.aside.text': 'सार्वजनिक खोजमा Facebook सिफारिस संकेत देखिन्छ। यो सुरुवाती संकेत हो, प्रमाणित ग्राहक केस स्टडी वा औपचारिक प्रशंसापत्रको विकल्प होइन।',
       'proof.aside.signal.detail': 'सार्वजनिक लिस्टिङमा ७ समीक्षा / खोज विवरणमा ९ मूल्याङ्कनसहित ४.८ पनि देखिन्छ',
       'proof.aside.conflict': 'सार्वजनिक खोज विवरणमा संख्या फरक देखिन्छ। रेटिङ प्रकाशित गर्नअघि प्रत्यक्ष प्रोफाइल पुष्टि गर्नुहोस्।',
+      'proof.aside.status.strong': 'प्रत्यक्ष पुष्टि',
+      'proof.aside.signal': '९६% सिफारिस',
       'enquiry.eyebrow': '०६ / सम्राटसँग सम्पर्क',
       'enquiry.title': 'अर्को कदम<br /><em>स्पष्ट बनाऔं।</em>',
       'enquiry.desc': 'उत्पादन, साइट र मात्रा पठाउनुहोस्। यो फर्मले विवरण ब्राउजरमै तयार गर्छ; स्वीकृत सम्पर्क प्रणाली जोडिएपछि मात्र वास्तविक अनुरोध पठाइनेछ।',
+      'enquiry.stamp': 'कमानपुर / ०६',
+      'enquiry.route.aria': 'सम्पर्क गर्ने तीन चरण',
       'enquiry.form.heading': 'आपूर्ति विवरण सुरु गर्नुहोस्',
       'enquiry.form.span': 'उत्पादन<br />+ साइट<br />+ मात्रा',
       'enquiry.form.label.product': 'उत्पादन *',
@@ -490,6 +531,9 @@
       'enquiry.route.head': 'सम्पर्क प्रवाह',
       'enquiry.route.strong': 'तीन छोटा चरण',
       'enquiry.route.step1.strong': 'आवश्यकता',
+      'enquiry.route.step1.num': '०१',
+      'enquiry.route.step2.num': '०२',
+      'enquiry.route.step3.num': '०३',
       'enquiry.route.step1.small': 'उत्पादन + मात्रा',
       'enquiry.route.step2.strong': 'स्थान',
       'enquiry.route.step2.small': 'जिल्ला + साइट',
@@ -507,7 +551,7 @@
       'footer.address': 'सम्राट सिमेन्ट कम्पनी प्रा.लि.<br />लमही–७, कमानपुर<br />दाङ, नेपाल',
       'footer.label.contact': 'सार्वजनिक सम्पर्क संकेत',
       'footer.contact': '<a href="tel:+97782540767">+977 82-540767</a><br />सार्वजनिक लिस्टिङ / पुष्टि गर्नुहोस्<br /><a href="#enquiry">सम्पर्क विवरण तयार गर्नुहोस् ↗</a>',
-      'footer.bottom': '© <span id="year">२०२६</span> सम्राट सिमेन्ट कम्पनी प्रा.लि.<span>बलियो आपूर्ति</span>',
+      'footer.bottom': '© <span id="year">{year}</span> सम्राट सिमेन्ट कम्पनी प्रा.लि.<span>बलियो आपूर्ति</span>',
       'buyer.card.dealer.label': 'डिलर / वितरक',
       'buyer.card.dealer.action': 'हालको क्षेत्र, उपलब्धता र सर्तबारे सोध्नुहोस्',
       'buyer.card.dealer.status': 'व्यावसायिक पुष्टि आवश्यक',
@@ -572,8 +616,11 @@
       'meta.description': 'Samrat Cement Pvt. Ltd. — production, plant facts, dealer and project supply information.',
       'skip.link': 'Skip to main content',
       'brand.alt': 'Samrat Cement crown and S logo',
+      'brand.sub': 'Cement Company Pvt. Ltd.',
       'brand.aria': 'Samrat Cement Homepage',
       'nav.aria': 'Primary Navigation',
+      'mobile.nav.aria': 'Mobile navigation',
+      'header.aria': 'Main Navigation',
       'header.phone.title': 'Public listing — confirm before publishing',
       'header.phone.text': 'Public Phone',
       'lang.toggle.aria': 'Change language',
@@ -601,9 +648,24 @@
       'stage.topline.strong': 'Plant Indicator / Live View',
       'stage.capacity.span': 'TPD Cement / Published',
       'stage.caption': 'Plant Profile / Published',
+      'hero.facts.established': 'Established / Dang',
+      'hero.facts.clinker': 'TPD / Clinker published',
+      'hero.facts.cement': 'TPD / Cement published',
+      'hero.facts.brands': '7 brands',
+      'hero.facts.brands.note': '2025 reference / verify',
       'stage.caption.strong': 'Lamahi-7, Kamalpur',
       'stage.caption.span': 'Dang, Nepal',
       'stage.signal.span': 'Process',
+      'stage.live.aria': 'Stylized animated illustration of the Samrat Cement plant',
+      'stage.live.title': 'View of the Samrat Cement plant',
+      'stage.live.desc': 'Stylized plant route showing the dry rotary process, VRM grinding and packing.',
+      'stage.node.raw': 'Raw',
+      'stage.node.dry': 'Dry',
+      'stage.node.rotary': 'Rotary',
+      'stage.node.vrm': 'VRM',
+      'stage.node.pack': 'Pack',
+      'hero.facts.aria': 'Key company facts',
+      'ticker.aria': 'Samrat Cement service topics',
       'ticker.item1': 'Factory-Floor Transparency',
       'ticker.item2': 'Dealer Dialogue',
       'ticker.item3': 'West Nepal Supply',
@@ -634,6 +696,9 @@
       'products.eyebrow': '03 / Products',
       'products.title': 'The right material<br /><em>for the job.</em>',
       'products.desc': 'The brand family is not limited to one bag. OPC, PPC, or bulk supply — see the questions that matter.',
+      'product.tabs.aria': 'Samrat products',
+      'product.pack.code': 'Concept pack / confirm current packaging',
+      'product.pack.note': 'For discussion<br />not a product certificate',
       'plant.eyebrow': '04 / Production Plant',
       'plant.title': 'Inside the plant<br /><em>production journey.</em>',
       'plant.desc': 'The public plant profile mentions dry rotary process and VRM grinding. This is baseline understanding, not a live production dashboard.',
@@ -647,6 +712,18 @@
       'plant.intro.disclosure': 'Source Note / Capacity & Energy',
       'plant.intro.disclosure.p1': 'CG Cement lists both capacities at 4,000 TPD; the 2022 CARE reference states 1,800 MTPD installed cement and 3,600 MTPD grinding. Verify current facts.',
       'plant.intro.disclosure.p2': 'The 2022 second-project indicator also mentions a 7 MW waste-heat recovery system. Confirm operational details before using as operational data.',
+      'plant.process.1.tag': 'Dry Process / Rotary',
+      'plant.process.1.title': 'A Named Process.',
+      'plant.process.1.text': 'The public plant profile mentions dry rotary technology. Confirm raw materials, controls, and current operation details.',
+      'plant.process.2.tag': 'VRM / Grinding',
+      'plant.process.2.title': 'A Named Technology.',
+      'plant.process.2.text': 'VRM technology is publicly referenced for energy-efficient grinding and quality production.',
+      'plant.process.3.tag': 'Clinker / 4,000 TPD published',
+      'plant.process.3.title': 'Industrial Production.',
+      'plant.process.3.text': 'CG Cement lists a clinker capacity of 4,000 TPD. Confirm current operating facts before agreeing.',
+      'plant.process.4.tag': 'Cement / 4,000 TPD published',
+      'plant.process.4.title': 'Supply Dialogue.',
+      'plant.process.4.text': 'CG Cement lists a cement capacity of 4,000 TPD. Availability, packaging, and schedule are confirmed through commercial response.',
       'proof.eyebrow': '05 / Evidence & Review',
       'proof.title': 'Show sources.<br /><em>Earn trust.</em>',
       'proof.desc': 'A Nepal-focused brand can look genuine without fake praise. Public sources and clearly attributed social signals are shown here.',
@@ -657,7 +734,11 @@
       'proof.aside.text': 'A Facebook recommendation signal appears in public search. This is an early indicator, not a substitute for certified client case studies or formal testimonials.',
       'proof.aside.signal.detail': '7 reviews in public listing / 9 ratings including 4.8 in search display',
       'proof.aside.conflict': 'Numbers differ in public search listings. Verify the actual profile before publishing any ratings.',
+      'proof.aside.status.strong': 'Direct confirmation',
+      'proof.aside.signal': '96% recommended',
       'enquiry.eyebrow': '06 / Contact Samrat',
+      'enquiry.stamp': 'Kamalpur / 06',
+      'enquiry.route.aria': 'Three steps to get in touch',
       'enquiry.title': 'Next Step<br /><em>Make it clear.</em>',
       'enquiry.desc': 'Send production, site, and quantity. This firm prepares details in-browser; real requests are only sent once an approved contact method is connected.',
       'enquiry.form.heading': 'Start Supply Details',
@@ -691,6 +772,9 @@
       'enquiry.route.head': 'Contact Flow',
       'enquiry.route.strong': 'Three Short Steps',
       'enquiry.route.step1.strong': 'Requirement',
+      'enquiry.route.step1.num': '01',
+      'enquiry.route.step2.num': '02',
+      'enquiry.route.step3.num': '03',
       'enquiry.route.step1.small': 'Product + Quantity',
       'enquiry.route.step2.strong': 'Location',
       'enquiry.route.step2.small': 'District + Site',
@@ -708,7 +792,7 @@
       'footer.address': 'Samrat Cement Pvt. Ltd.<br />Lamahi-7, Kamalpur<br />Dang, Nepal',
       'footer.label.contact': 'Public Contact Info',
       'footer.contact': '<a href="tel:+97782540767">+977 82-540767</a><br />Public listing / verify before use<br /><a href="#enquiry">Prepare contact details ↗</a>',
-      'footer.bottom': '© <span id="year">२०२६</span> Samrat Cement Pvt. Ltd.<span>Strong Supply</span>',
+      'footer.bottom': '© <span id="year">{year}</span> Samrat Cement Pvt. Ltd.<span>Strong Supply</span>',
       'buyer.card.dealer.label': 'Dealer / Distributor',
       'buyer.card.dealer.action': 'Ask about current territory, availability, and terms',
       'buyer.card.dealer.status': 'Business verification required',
@@ -770,27 +854,44 @@
     }
   };
 
+  renderBuyerCards(savedLang);
+  renderSourceGrid(savedLang);
+  renderFooterBottom(savedLang);
+  renderFormLabels(savedLang);
+  renderProductTabsI18n(savedLang);
+
   const applyLang = lang => {
     currentLang = lang;
     html.setAttribute('data-lang', lang);
     localStorage.setItem('lang', lang);
     document.querySelectorAll('[data-i18n]').forEach(el => {
+      if (el === menuToggle || el === langToggle) return;
       const key = el.getAttribute('data-i18n');
+      if (key.endsWith('.aria') || key === 'brand.alt') return;
       const text = i18n[lang] && i18n[lang][key];
       if (!text) return;
       if (text.indexOf('<') !== -1) { el.innerHTML = text; } else { el.textContent = text; }
     });
+    [['header.aria', $('#siteHeader')], ['nav.aria', $('header nav.desktop-nav')], ['mobile.nav.aria', $('#mobileMenu nav')], ['menu.aria', menuToggle], ['lang.toggle.aria', langToggle], ['stage.live.aria', $('.hero-stage')], ['hero.facts.aria', $('.hero-facts')], ['ticker.aria', $('.signal-ticker')], ['product.tabs.aria', $('#productTabs')], ['enquiry.route.aria', $('.enquiry-route')]].forEach(([key, el]) => {
+      if (!el) return;
+      const value = i18n[lang] && i18n[lang][key];
+      if (value) el.setAttribute('aria-label', value);
+    });
+    const brandAria = i18n[lang] && i18n[lang]['brand.aria'];
+    document.querySelectorAll('header .brand-lockup, footer .brand-lockup').forEach(link => { if (brandAria) link.setAttribute('aria-label', brandAria); });
+    const pageTitle = i18n[lang] && i18n[lang]['page.title'];
+    if (pageTitle) document.title = pageTitle;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const metaText = i18n[lang] && i18n[lang]['meta.description'];
+    if (metaDesc && metaText) metaDesc.setAttribute('content', metaText);
     document.querySelectorAll('[data-i18n-html]').forEach(el => {
       const key = el.getAttribute('data-i18n-html');
       const htmlText = i18n[lang] && i18n[lang][key];
       if (htmlText) el.innerHTML = htmlText;
     });
     const brandAlt = i18n[lang] && i18n[lang]['brand.alt'];
-    const brandImg = $('header .brand-lockup img, footer .brand-lockup img');
-    if (brandImg && brandAlt) brandImg.alt = brandAlt;
-    const brandAria = i18n[lang] && i18n[lang]['brand.aria'];
-    const brandLink = $('header .brand-lockup, footer .brand-lockup');
-    if (brandLink && brandAria) brandLink.setAttribute('aria-label', brandAria);
+    const brandImgs = document.querySelectorAll('header .brand-lockup img, footer .brand-lockup img');
+    brandImgs.forEach(img => { if (brandAlt) img.alt = brandAlt; });
     langToggle.textContent = lang === 'ne' ? 'EN' : 'नेप';
     document.documentElement.lang = lang;
     renderBuyerCards(lang);
@@ -801,8 +902,12 @@
     const publicPhone = data.contact.publicListingPhone || data.publicPresence.facebookListing.phoneText || '+977 82-540767';
     const phoneHref = publicPhone.replace(/\D/g, '');
     $('#publicPhoneLink').href = `tel:${phoneHref}`;
+    $('#publicPhoneLink').textContent = formatDigits(publicPhone, lang);
     $('#headerPhone').href = `tel:${phoneHref}`;
-    if (data.contact.officialWebsite) $('#officialSiteLink').href = data.contact.officialWebsite;
+    const headerPhoneTitle = i18n[lang] && i18n[lang]['header.phone.title'];
+    if (headerPhoneTitle) $('#headerPhone').setAttribute('title', headerPhoneTitle);
+    const officialSiteLink = $('#officialSiteLink');
+    if (data.contact.officialWebsite && officialSiteLink) officialSiteLink.href = data.contact.officialWebsite;
     const formStatusKey = 'enquiry.form.status';
     const formMessageKey = 'enquiry.form.message';
     const formSubmitKey = 'enquiry.form.submit';
@@ -811,8 +916,9 @@
       $('#formStatus').textContent = (i18n[lang] && i18n[lang][formStatusKey]) || '';
       $('#formMessage').textContent = (i18n[lang] && i18n[lang][formMessageKey]) || '';
     }
-    $('.submit-label').forEach(el => { el.textContent = (i18n[lang] && i18n[lang][formSubmitKey]) || ''; });
-    $('.success-label').forEach(el => { el.textContent = (i18n[lang] && i18n[lang][formSuccessKey]) || ''; });
+    $$('.submit-label').forEach(el => { el.textContent = (i18n[lang] && i18n[lang][formSubmitKey]) || ''; });
+    $$('.success-label').forEach(el => { el.textContent = (i18n[lang] && i18n[lang][formSuccessKey]) || ''; });
+    counters.forEach(el => { el.dataset.counted = ''; el.textContent = formatDigits(Number(el.dataset.count), lang); });
   };
 
   langToggle.addEventListener('click', () => {
